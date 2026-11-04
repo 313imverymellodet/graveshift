@@ -27,7 +27,7 @@ public class WebBridge : MonoBehaviour
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             return SD_AdsAvailable() == 1;
-#elif UNITY_ANDROID && !UNITY_EDITOR
+#elif (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
             return Ads.Available || Ads.AdFree;
 #else
             return false;
@@ -41,7 +41,7 @@ public class WebBridge : MonoBehaviour
         Sfx.I.SetMuted(true);
 #if UNITY_WEBGL && !UNITY_EDITOR
         SD_Rewarded(gameObject.name);
-#elif UNITY_ANDROID && !UNITY_EDITOR
+#elif (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         Ads.ShowRewarded(ok => OnRewarded(ok ? "1" : "0"));
 #else
         OnRewarded("1");

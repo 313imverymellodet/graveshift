@@ -545,7 +545,8 @@ public class Game : MonoBehaviour
         Persist();
         runKills = Horde.I.Kills;
         bool canRevive = !won && !revived && (WebBridge.AdsAvailable || Save.gold >= 60);
-        string label = WebBridge.AdsAvailable ? (Ads.AdFree ? "REVIVE  (FREE)" : "REVIVE  (WATCH AD)") : "REVIVE  (60 GOLD)";
+        reviveWithAd = WebBridge.AdsAvailable;
+        string label = reviveWithAd ? (Ads.AdFree ? "REVIVE  (FREE)" : "REVIVE  (WATCH AD)") : "REVIVE  (60 GOLD)";
         UI.I.ShowHud(false);
         UI.I.ShowResults(won, RunTime, runKills, Level, earned, canRevive, label);
         WebBridge.Gameplay(false);
@@ -565,10 +566,15 @@ public class Game : MonoBehaviour
         StartCoroutine(ShowEnd(won, 0.1f));
     }
 
+    bool reviveWithAd;
     public void Revive()
     {
         if (revived) return;
-        if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) DoRevive(); });
+        if (reviveWithAd)   // the button stays what its label said: a skipped ad never turns the next tap into a gold charge
+        {
+            if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) DoRevive(); });
+            else UI.I.Banner("NO VIDEO READY YET", Kit.Hex("#FF7A1A"));
+        }
         else if (Save.gold >= 60) { Save.gold -= 60; Persist(); DoRevive(); }
     }
 

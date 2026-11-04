@@ -29,7 +29,7 @@ BOSSES AND A SECOND LEVEL
 MADE FOR PHONES
 • One-thumb controls: drag anywhere to move
 • Plays offline, no account needed
-• No ads, no in-app purchases, no data collected
+• Optional video ads, and one purchase to remove them
 • Pauses itself when you leave the app; Android back pauses too
 
 Can you keep your lantern lit until dawn?
