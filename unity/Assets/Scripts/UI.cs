@@ -352,11 +352,12 @@ public class UI : MonoBehaviour
         Outline(hint, 2);
         if (Mobile.Native)
         {
-            // NO ADS / RESTORE (App Store only) / PRIVACY (EEA/UK only), spread across one row
+            // NO ADS / RESTORE (App Store only) / PRIVACY POLICY / AD CHOICES (EEA/UK only), spread across one row
             var row = new System.Collections.Generic.List<(string label, float w, Color fg, Action act)>();
-            if (!Ads.AdFree && Ads.CanBuyRemoveAds) row.Add(("NO ADS  ·  " + Ads.RemoveAdsPrice, 330, Gold, Ads.BuyRemoveAds));
-            if (Ads.ShowRestoreButton) row.Add(("RESTORE", 230, Kit.A(Bone, 0.7f), Ads.RestorePurchases));
-            if (Ads.PrivacyOptionsRequired) row.Add(("PRIVACY", 230, Kit.A(Bone, 0.7f), Ads.ShowPrivacyOptions));
+            if (!Ads.AdFree && Ads.CanBuyRemoveAds) row.Add(("NO ADS  ·  " + Ads.RemoveAdsPrice, 300, Gold, Ads.BuyRemoveAds));
+            if (Ads.ShowRestoreButton) row.Add(("RESTORE", 190, Kit.A(Bone, 0.7f), Ads.RestorePurchases));
+            row.Add(("PRIVACY POLICY", 270, Kit.A(Bone, 0.7f), Ads.OpenPrivacyPolicy));
+            if (Ads.PrivacyOptionsRequired) row.Add(("AD CHOICES", 220, Kit.A(Bone, 0.7f), Ads.ShowPrivacyOptions));
             float x = -(row.Sum(b => b.w) + 20 * (row.Count - 1)) / 2;
             foreach (var b in row)
             {
