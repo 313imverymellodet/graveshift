@@ -48,7 +48,6 @@ public class UI : MonoBehaviour
         vignette.color = new Color(1, 0, 0, 0); vignette.raycastTarget = false;
 
         BuildHud();
-        hud.gameObject.AddComponent<SafeArea>();   // notches and punch-hole cameras
         screens = Fill("screens", root);
 
         joyBase = (RectTransform)Img(root, Sprite.Create(Kit.Ring, new Rect(0, 0, 128, 128), new Vector2(.5f, .5f)), Vector2.zero, Vector2.zero, new Vector2(JoyRadius * 2.2f, JoyRadius * 2.2f)).transform;
@@ -163,7 +162,9 @@ public class UI : MonoBehaviour
 
     void BuildHud()
     {
-        hud = Fill("hud", root);
+        // the holder keeps clear of notches and punch-hole cameras; the HUD inside it is scaled every frame (Update)
+        var holder = Fill("hudsafe", root); holder.gameObject.AddComponent<SafeArea>();
+        hud = Fill("hud", holder);
 
         // ---- XP: level badge + segmented bar
         xpRow = Rect("xprow", hud, new Vector2(.5f, 1), new Vector2(0, -66), new Vector2(1000, 44));
@@ -335,12 +336,13 @@ public class UI : MonoBehaviour
                     if (L == 2 && !g.Stage2Unlocked) { Banner("BEAT ALL 3 GRAVEYARD BOSSES  (" + g.L1BossesBeaten + " / 3)", Kit.Hex("#FF8A7A")); return; }
                     g.SelectStage(L); ShowMenu();
                 }, 40);
-            Txt(tab.transform, locked ? "LOCKED" : "LEVEL " + L, 26, new Vector2(.5f, .5f), new Vector2(0, 30), sel ? Kit.A(Ink, 0.75f) : Kit.A(Bone, 0.6f), TextAnchor.MiddleCenter, 340);
-            Txt(tab.transform, Game.StageName(L), 38, new Vector2(.5f, .5f), new Vector2(0, -12), sel ? Ink : locked ? Kit.A(Bone, 0.45f) : Bone, TextAnchor.MiddleCenter, 340);
-            if (locked) Txt(tab.transform, "BOSSES " + g.L1BossesBeaten + " / 3", 24, new Vector2(.5f, .5f), new Vector2(0, -48), Kit.Hex("#FF8A7A"), TextAnchor.MiddleCenter, 340);
-            else if (L == 2 && g.Save.wins2 > 0) Txt(tab.transform, g.Save.wins2 + " CLEARED", 24, new Vector2(.5f, .5f), new Vector2(0, -48), sel ? Kit.A(Ink, 0.7f) : Gold, TextAnchor.MiddleCenter, 340);
+            bool three = locked || L == 2 && g.Save.wins2 > 0;   // a third line needs the other two a little higher
+            Txt(tab.transform, locked ? "LOCKED" : "LEVEL " + L, 26, new Vector2(.5f, .5f), new Vector2(0, three ? 42 : 30), sel ? Kit.A(Ink, 0.75f) : Kit.A(Bone, 0.6f), TextAnchor.MiddleCenter, 340);
+            Txt(tab.transform, Game.StageName(L), 38, new Vector2(.5f, .5f), new Vector2(0, three ? 6 : -12), sel ? Ink : locked ? Kit.A(Bone, 0.45f) : Bone, TextAnchor.MiddleCenter, 340);
+            if (locked) Txt(tab.transform, "BOSSES " + g.L1BossesBeaten + " / 3", 24, new Vector2(.5f, .5f), new Vector2(0, -32), Kit.Hex("#FF8A7A"), TextAnchor.MiddleCenter, 340);
+            else if (L == 2 && g.Save.wins2 > 0) Txt(tab.transform, g.Save.wins2 + " CLEARED", 24, new Vector2(.5f, .5f), new Vector2(0, -32), sel ? Kit.A(Ink, 0.7f) : Gold, TextAnchor.MiddleCenter, 340);
         }
-        y -= 165;
+        y -= 177;
         var play = Btn(s, g.Stage == 2 ? "PLAY  BLOOD MOON" : "PLAY", new Vector2(.5f, 0), new Vector2(0, y - 10), new Vector2(720, 190), g.Stage == 2 ? Kit.Hex("#FF4D5E") : Toxic, Ink, () => g.StartRun(), g.Stage == 2 ? 72 : 96);
         if (!Spooky.On) StartCoroutine(Pulse(play.transform));
         y -= 205;
@@ -525,7 +527,7 @@ public class UI : MonoBehaviour
             // landscape: the canvas matches height, so scale the whole HUD up to a comfortable size
             float hs = root.rect.width > root.rect.height ? 1.45f : 1f;
             hud.anchorMin = hud.anchorMax = new Vector2(.5f, .5f);
-            hud.sizeDelta = root.rect.size / hs; hud.localScale = Vector3.one * hs;
+            hud.sizeDelta = ((RectTransform)hud.parent).rect.size / hs; hud.localScale = Vector3.one * hs;
             xpRow.sizeDelta = new Vector2(Mathf.Min(hud.rect.width - 150, 1400), 44);
             float need = Defs.XpForLevel(g.Level), xp01 = Mathf.Clamp01(g.Xp / need);
             if (g.Level != lastLevel)

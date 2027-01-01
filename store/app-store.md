@@ -3,7 +3,7 @@
 Paste these into App Store Connect → the app → the 1.0 version (and App Information for name, subtitle, category, privacy URL).
 Character counts are checked against Apple's limits.
 
-**Before you paste:** clear every line marked `CONFIRM:` (see the end of this file), then delete the marker.
+**Before you paste:** nothing here is left to confirm; the licences were checked on 31 December 2026 (`THIRD-PARTY.md`).
 
 ## App Information
 
@@ -21,7 +21,7 @@ Outlast the undead until dawn
 
 **Privacy Policy URL:** https://play.mellovibes.io/privacy
 
-**Content rights:** Contains third-party content, with the rights to use it: the Kenney and KayKit 3D models (CC0; CONFIRM: the repo has no licence file for them, only README.md's "all CC0"), the Lilita One font (SIL Open Font License, `unity/Assets/Resources/Fonts/LilitaOne-OFL.txt`) and ads through AdMob. The music and sounds are made in the game's code (`Sfx.cs`, no audio files).
+**Content rights:** Contains third-party content, with the rights to use it: the Kenney and KayKit 3D models (CC0, see `THIRD-PARTY.md`), the Lilita One font (SIL Open Font License, `unity/Assets/Resources/Fonts/LilitaOne-OFL.txt`) and ads through AdMob. The music and sounds are made in the game's code (`Sfx.cs`); the Mello Vibes sound at the start is the studio's own.
 
 ## Version 1.0
 
@@ -131,7 +131,7 @@ The game has no servers, accounts, login, AI services, push notifications or ana
 The app is the same in every region. Google's consent form and the AD CHOICES button appear only where required (such as the EEA, the UK and Switzerland), the Remove Ads price is shown in the local currency set by Apple, and how often a rewarded video is available depends on Google's ad inventory in that country. Every October the game runs a seasonal Spooktober event (candy, a pumpkin boss and hats), set by the device's date and the same everywhere.
 
 5. Regulated industry and third-party material
-The app is a game and is not in a regulated industry. Its third-party material is licensed for this use: CONFIRM: the 3D models are from Kenney (kenney.nl: Graveyard Kit, Mini Characters, Mini Dungeon, Blaster Kit) and KayKit (Skeletons, Halloween Bits), released under the CC0 public-domain license. The Lilita One font is under the SIL Open Font License. All music and sound effects are synthesized by the game's own code.
+The app is a game and is not in a regulated industry. Its third-party material is licensed for this use: the 3D models are from Kenney (kenney.nl: Graveyard Kit, Mini Characters, Mini Dungeon, Blaster Kit) and KayKit (Skeletons, Halloween Bits), released under the CC0 public-domain license. The Lilita One font is under the SIL Open Font License. All music and sound effects are synthesized by the game's own code.
 
 Thank you,
 Mello Vibes Games
@@ -189,5 +189,5 @@ Remove Ads is a one-time pass: the revive on the results screen becomes REVIVE (
 | Product page header | 3840 × 1646 | optional, not made yet |
 | App icon | 1024 × 1024 | comes from the build |
 
-## CONFIRM before submitting
-- **3D model licences:** the repo has no LICENSE file for the Kenney or KayKit models (only README.md's "all CC0" and the pack names). Check each pack's licence (Kenney Graveyard Kit, Mini Characters, Mini Dungeon, Blaster Kit; KayKit Skeletons, Halloween Bits) before telling Apple they are CC0, ideally by adding their `License.txt` files to `unity/Assets/Resources/Kenney/`.
+## Licences (checked 31 December 2026)
+Every model pack is CC0 on its maker's own page: see `THIRD-PARTY.md`.

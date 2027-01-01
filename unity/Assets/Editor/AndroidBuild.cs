@@ -17,7 +17,7 @@ public static class AndroidBuild
     const string Product = "Grave Shift";
     const string FileName = "graveshift";
     const string Version = "1.0.0";
-    static readonly Color32 SplashBg = new Color32(11, 10, 23, 255);
+    static readonly Color32 SplashBg = new Color32(32, 38, 46, 255);
     static void PrepareScene()
     {
         GraveBuild.Setup();

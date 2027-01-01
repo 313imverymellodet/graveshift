@@ -68,7 +68,7 @@ public class Game : MonoBehaviour
         I = this;
         Application.targetFrameRate = -1;
         Mobile.Init();
-        Ads.Init();
+        MelloSplash.Then(Ads.Init);   // after the studio sign: the consent and tracking prompts would cover it
         Ads.Changed += () => { if (UI.I && UI.I.Open == "menu") UI.I.ShowMenu(); };
         QualitySettings.shadowDistance = 30f;
         QualitySettings.shadowCascades = 1;
