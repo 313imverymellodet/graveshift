@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ public class UI : MonoBehaviour
     public static UI I;
     Canvas canvas; CanvasScaler scaler;
     RectTransform root, hud, screens, numbers;
+    public string Open = "";   // which full screen is showing, for the Android back button
     Font F => Kit.Font;
     static readonly Color Ink = Kit.Hex("#14111f"), Bone = Kit.Hex("#EDE6D6"), Toxic = Kit.Hex("#7CFFB2"), Blood = Kit.Hex("#FF4D6D"), Gold = Kit.Hex("#FFD166");
 
@@ -160,7 +162,9 @@ public class UI : MonoBehaviour
 
     void BuildHud()
     {
-        hud = Fill("hud", root);
+        // the holder keeps clear of notches and punch-hole cameras; the HUD inside it is scaled every frame (Update)
+        var holder = Fill("hudsafe", root); holder.gameObject.AddComponent<SafeArea>();
+        hud = Fill("hud", holder);
 
         // ---- XP: level badge + segmented bar
         xpRow = Rect("xprow", hud, new Vector2(.5f, 1), new Vector2(0, -66), new Vector2(1000, 44));
@@ -268,10 +272,12 @@ public class UI : MonoBehaviour
         foreach (Transform c in screens) Destroy(c.gameObject);
         var s = Fill("screen", screens);
         if (dim) { var img = s.gameObject.AddComponent<Image>(); img.color = new Color(0.03f, 0.02f, 0.06f, 0.78f); }
-        return s;
+        // dim covers the whole display; the content sits inside the safe area
+        var safe = Fill("safe", s); safe.gameObject.AddComponent<SafeArea>();
+        return safe;
     }
 
-    public void CloseScreens() { foreach (Transform c in screens) Destroy(c.gameObject); }
+    public void CloseScreens() { foreach (Transform c in screens) Destroy(c.gameObject); Open = ""; }
 
     IEnumerator Pop(RectTransform r, float delay = 0)
     {
@@ -292,9 +298,10 @@ public class UI : MonoBehaviour
     {
         var s = Screen(false);
         var g = Game.I;
+        Open = "menu";
         // title block up top, buttons in a stack at the bottom, the middle left clear for the keeper
-        Kit.Scrim(s, true, 900, new Color(0.03f, 0.04f, 0.05f, 0.82f));
-        Kit.Scrim(s, false, 1000, new Color(0.03f, 0.04f, 0.05f, 0.88f));
+        Kit.Scrim(s.parent, true, 900, new Color(0.03f, 0.04f, 0.05f, 0.82f));
+        Kit.Scrim(s.parent, false, 1000, new Color(0.03f, 0.04f, 0.05f, 0.88f));
         var glow = Img(s, Fx.Glow, new Vector2(.5f, 1), new Vector2(0, -330), new Vector2(1100, 600));
         glow.color = Kit.A(Toxic, 0.16f);
         Title(s, "GRAVE", -210, 190, Bone);
@@ -329,12 +336,13 @@ public class UI : MonoBehaviour
                     if (L == 2 && !g.Stage2Unlocked) { Banner("BEAT ALL 3 GRAVEYARD BOSSES  (" + g.L1BossesBeaten + " / 3)", Kit.Hex("#FF8A7A")); return; }
                     g.SelectStage(L); ShowMenu();
                 }, 40);
-            Txt(tab.transform, locked ? "LOCKED" : "LEVEL " + L, 26, new Vector2(.5f, .5f), new Vector2(0, 30), sel ? Kit.A(Ink, 0.75f) : Kit.A(Bone, 0.6f), TextAnchor.MiddleCenter, 340);
-            Txt(tab.transform, Game.StageName(L), 38, new Vector2(.5f, .5f), new Vector2(0, -12), sel ? Ink : locked ? Kit.A(Bone, 0.45f) : Bone, TextAnchor.MiddleCenter, 340);
-            if (locked) Txt(tab.transform, "BOSSES " + g.L1BossesBeaten + " / 3", 24, new Vector2(.5f, .5f), new Vector2(0, -48), Kit.Hex("#FF8A7A"), TextAnchor.MiddleCenter, 340);
-            else if (L == 2 && g.Save.wins2 > 0) Txt(tab.transform, g.Save.wins2 + " CLEARED", 24, new Vector2(.5f, .5f), new Vector2(0, -48), sel ? Kit.A(Ink, 0.7f) : Gold, TextAnchor.MiddleCenter, 340);
+            bool three = locked || L == 2 && g.Save.wins2 > 0;   // a third line needs the other two a little higher
+            Txt(tab.transform, locked ? "LOCKED" : "LEVEL " + L, 26, new Vector2(.5f, .5f), new Vector2(0, three ? 42 : 30), sel ? Kit.A(Ink, 0.75f) : Kit.A(Bone, 0.6f), TextAnchor.MiddleCenter, 340);
+            Txt(tab.transform, Game.StageName(L), 38, new Vector2(.5f, .5f), new Vector2(0, three ? 6 : -12), sel ? Ink : locked ? Kit.A(Bone, 0.45f) : Bone, TextAnchor.MiddleCenter, 340);
+            if (locked) Txt(tab.transform, "BOSSES " + g.L1BossesBeaten + " / 3", 24, new Vector2(.5f, .5f), new Vector2(0, -32), Kit.Hex("#FF8A7A"), TextAnchor.MiddleCenter, 340);
+            else if (L == 2 && g.Save.wins2 > 0) Txt(tab.transform, g.Save.wins2 + " CLEARED", 24, new Vector2(.5f, .5f), new Vector2(0, -32), sel ? Kit.A(Ink, 0.7f) : Gold, TextAnchor.MiddleCenter, 340);
         }
-        y -= 165;
+        y -= 177;
         var play = Btn(s, g.Stage == 2 ? "PLAY  BLOOD MOON" : "PLAY", new Vector2(.5f, 0), new Vector2(0, y - 10), new Vector2(720, 190), g.Stage == 2 ? Kit.Hex("#FF4D5E") : Toxic, Ink, () => g.StartRun(), g.Stage == 2 ? 72 : 96);
         if (!Spooky.On) StartCoroutine(Pulse(play.transform));
         y -= 205;
@@ -344,6 +352,21 @@ public class UI : MonoBehaviour
         Btn(s, g.Save.muted ? "SOUND OFF" : "SOUND ON", new Vector2(.5f, 0), new Vector2(185, y), new Vector2(350, 130), new Color(1, 1, 1, 0.16f), Bone, () => { g.ToggleMute(); ShowMenu(); }, 40);
         var hint = Txt(s, "Move with one thumb. Aiming is automatic.", 32, new Vector2(.5f, 0), new Vector2(0, y - 125), Kit.A(Bone, 0.75f), TextAnchor.MiddleCenter, 1000);
         Outline(hint, 2);
+        if (Mobile.Native)
+        {
+            // NO ADS / RESTORE (App Store only) / PRIVACY POLICY / AD CHOICES (EEA/UK only), spread across one row
+            var row = new System.Collections.Generic.List<(string label, float w, Color fg, Action act)>();
+            if (!Ads.AdFree && Ads.CanBuyRemoveAds) row.Add(("NO ADS  ·  " + Ads.RemoveAdsPrice, 300, Gold, Ads.BuyRemoveAds));
+            if (Ads.ShowRestoreButton) row.Add(("RESTORE", 190, Kit.A(Bone, 0.7f), Ads.RestorePurchases));
+            row.Add(("PRIVACY POLICY", 270, Kit.A(Bone, 0.7f), Ads.OpenPrivacyPolicy));
+            if (Ads.PrivacyOptionsRequired) row.Add(("AD CHOICES", 220, Kit.A(Bone, 0.7f), Ads.ShowPrivacyOptions));
+            float x = -(row.Sum(b => b.w) + 20 * (row.Count - 1)) / 2;
+            foreach (var b in row)
+            {
+                Btn(s, b.label, new Vector2(.5f, 0), new Vector2(x + b.w / 2, y - 240), new Vector2(b.w, 90), new Color(1, 1, 1, 0.1f), b.fg, b.act, 28);
+                x += b.w + 20;
+            }
+        }
     }
 
     IEnumerator Pulse(Transform t)
@@ -354,6 +377,7 @@ public class UI : MonoBehaviour
     public void ShowCandyShop()
     {
         var s = Screen();
+        Open = "candy";
         var g = Game.I;
         Title(s, "CANDY SHOP", -200, 96, Kit.Hex("#FF9A3C"));
         Txt(s, g.Save.candy + " CANDY", 46, new Vector2(.5f, 1), new Vector2(0, -310), Kit.Hex("#FF9A3C"));
@@ -384,6 +408,7 @@ public class UI : MonoBehaviour
     public void ShowShop()
     {
         var s = Screen();
+        Open = "shop";
         var g = Game.I;
         Title(s, "CRYPT SHOP", -200, 90, Gold);
         var goldT = Txt(s, g.Save.gold + " GOLD", 44, new Vector2(.5f, 1), new Vector2(0, -300), Gold);
@@ -437,6 +462,7 @@ public class UI : MonoBehaviour
     public void ShowPause()
     {
         var s = Screen();
+        Open = "pause";
         Title(s, "PAUSED", -500, 120, Bone);
         Btn(s, "RESUME", new Vector2(.5f, .5f), new Vector2(0, 60), new Vector2(560, 160), Toxic, Ink, () => Game.I.Resume(), 64);
         Btn(s, "QUIT RUN", new Vector2(.5f, .5f), new Vector2(0, -150), new Vector2(560, 130), new Color(1, 1, 1, 0.14f), Bone, () => Game.I.EndRun(false), 46);
@@ -446,6 +472,7 @@ public class UI : MonoBehaviour
     {
         var s = Screen();
         var g = Game.I;
+        Open = "results";
         Title(s, won ? (g.Stage == 2 ? "BLOOD MOON SURVIVED!" : "DAWN BREAKS!") : "YOU FELL", -260, won && g.Stage == 2 ? 96 : 120, won ? Gold : Blood);
         Txt(s, won ? "You survived the night." : "The dead claim another keeper...", 36, new Vector2(.5f, 1), new Vector2(0, -370), new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, 1000);
         string[] labels = { "SURVIVED", "KILLS", "LEVEL", "GOLD" };
@@ -473,8 +500,13 @@ public class UI : MonoBehaviour
             StartCoroutine(Pulse(rv.transform));
         }
         Btn(s, "PLAY AGAIN", new Vector2(.5f, 0), new Vector2(0, y), new Vector2(620, 160), Toxic, Ink, () => g.StartRun(), 64);
-        var share = Btn(s, "SHARE", new Vector2(.5f, 0), new Vector2(-165, y - 180), new Vector2(290, 120), new Color(1, 1, 1, 0.16f), Bone, () => { }, 46);
-        share.gameObject.AddComponent<ShareOnPress>().Text = () => g.ShareText();
+        if (Mobile.Native)
+            Btn(s, "SHARE", new Vector2(.5f, 0), new Vector2(-165, y - 180), new Vector2(290, 120), new Color(1, 1, 1, 0.16f), Bone, () => Mobile.Share(g.ShareText(), "Share your run"), 46);
+        else
+        {
+            var share = Btn(s, "SHARE", new Vector2(.5f, 0), new Vector2(-165, y - 180), new Vector2(290, 120), new Color(1, 1, 1, 0.16f), Bone, () => { }, 46);
+            share.gameObject.AddComponent<ShareOnPress>().Text = () => g.ShareText();
+        }
         Btn(s, "MENU", new Vector2(.5f, 0), new Vector2(165, y - 180), new Vector2(290, 120), new Color(1, 1, 1, 0.16f), Bone, () => g.GoMenu(), 46);
     }
 
@@ -495,7 +527,7 @@ public class UI : MonoBehaviour
             // landscape: the canvas matches height, so scale the whole HUD up to a comfortable size
             float hs = root.rect.width > root.rect.height ? 1.45f : 1f;
             hud.anchorMin = hud.anchorMax = new Vector2(.5f, .5f);
-            hud.sizeDelta = root.rect.size / hs; hud.localScale = Vector3.one * hs;
+            hud.sizeDelta = ((RectTransform)hud.parent).rect.size / hs; hud.localScale = Vector3.one * hs;
             xpRow.sizeDelta = new Vector2(Mathf.Min(hud.rect.width - 150, 1400), 44);
             float need = Defs.XpForLevel(g.Level), xp01 = Mathf.Clamp01(g.Xp / need);
             if (g.Level != lastLevel)
